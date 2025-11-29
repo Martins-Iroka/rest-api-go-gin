@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"log"
 
+	_ "rest-api-go-gin.com/docs"
+
 	_ "github.com/joho/godotenv/autoload"
 	_ "github.com/mattn/go-sqlite3"
 	"rest-api-go-gin.com/internal/database"
@@ -16,6 +18,13 @@ type application struct {
 	models    database.Models
 }
 
+// @title Go Gin Rest API
+// @version 1.0
+// @description A rest API in Go using Gin framework
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Enter your bearer token in the format **Bearer &lt;token&gt;**
 func main() {
 	db, err := sql.Open("sqlite3", "./data.db")
 	if err != nil {

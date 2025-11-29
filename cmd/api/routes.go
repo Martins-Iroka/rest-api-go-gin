@@ -4,6 +4,8 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 const eventId = "/events/:id"
@@ -33,5 +35,13 @@ func (app *application) routes() http.Handler {
 		authGroup.POST(eventId+"/attendees/:userId", app.addAttendeeToEvent)
 		authGroup.DELETE(eventId+"/attendees/:userId", app.deleteAttendeeFromEvent)
 	}
+
+	g.GET("/swagger/*any", func(ctx *gin.Context) {
+		if ctx.Request.RequestURI == "/swagger/" {
+			ctx.Redirect(302, "/swagger/index.html")
+		}
+
+		ginSwagger.WrapHandler(swaggerFiles.Handler, ginSwagger.URL("http://localhost:8080/swagger/doc.json"))(ctx)
+	})
 	return g
 }
