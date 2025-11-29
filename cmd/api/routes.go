@@ -13,13 +13,25 @@ func (app *application) routes() http.Handler {
 
 	v1 := g.Group("/api/v1")
 	{
-		v1.POST("/events", app.createEvent)
+
 		v1.GET("/events", app.getAllEvents)
 		v1.GET(eventId, app.getEvent)
-		v1.PUT(eventId, app.updateEvent)
-		v1.DELETE(eventId, app.deleteEvent)
+
+		v1.GET(eventId+"/attendees", app.getAttendeesForEvent)
+		v1.GET("/attendees/:id/events", app.getEventsByAttendee)
 
 		v1.POST("/auth/register", app.registerUser)
+		v1.POST("/auth/login", app.login)
+	}
+
+	authGroup := v1.Group("/")
+	authGroup.Use(app.authMiddleware())
+	{
+		authGroup.POST("/events", app.createEvent)
+		authGroup.PUT(eventId, app.updateEvent)
+		authGroup.DELETE(eventId, app.deleteEvent)
+		authGroup.POST(eventId+"/attendees/:userId", app.addAttendeeToEvent)
+		authGroup.DELETE(eventId+"/attendees/:userId", app.deleteAttendeeFromEvent)
 	}
 	return g
 }
